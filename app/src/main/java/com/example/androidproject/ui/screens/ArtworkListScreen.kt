@@ -21,11 +21,12 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.androidproject.data.MetObject
 import com.example.androidproject.viewmodel.MuseumViewModel
+import com.example.androidproject.viewmodel.UiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArtworkListScreen(viewModel: MuseumViewModel, onArtworkClick: (Int) -> Unit) {
-    val artworks by viewModel.artworks.collectAsState()
+    val state by viewModel.artworksState.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopAppBar(
@@ -33,10 +34,29 @@ fun ArtworkListScreen(viewModel: MuseumViewModel, onArtworkClick: (Int) -> Unit)
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
         )
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(artworks) { artwork ->
-                ArtworkListItem(artwork, onClick = { onArtworkClick(artwork.objectID) })
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp)
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when (state) {
+                is UiState.Loading -> {
+                    CircularProgressIndicator()
+                }
+                is UiState.Error -> {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(text = "Ошибка: ${(state as UiState.Error).message}", color = MaterialTheme.colorScheme.error)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = { viewModel.loadArtworks("sunflowers") }) {
+                            Text("Повторить")
+                        }
+                    }
+                }
+                is UiState.Success -> {
+                    val artworks = (state as UiState.Success).data
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        items(artworks) { artwork ->
+                            ArtworkListItem(artwork, onClick = { onArtworkClick(artwork.objectID) })
+                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp)
+                        }
+                    }
+                }
             }
         }
     }
@@ -53,7 +73,7 @@ fun ArtworkListItem(artwork: MetObject, onClick: () -> Unit) {
     ) {
         AsyncImage(
             model = artwork.primaryImageSmall,
-            contentDescription = artwork.title,
+            contentDescription = artwork.title ?: "Изображение экспоната",
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(64.dp)
@@ -65,15 +85,16 @@ fun ArtworkListItem(artwork: MetObject, onClick: () -> Unit) {
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = artwork.title,
+                text = artwork.title ?: "Без названия",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val artistName = artwork.artistDisplayName?.takeIf { it.isNotEmpty() } ?: "Неизвестный автор"
             Text(
-                text = artwork.artistDisplayName.ifEmpty { "Неизвестный автор" },
+                text = artistName,
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
