@@ -6,14 +6,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.androidproject.ui.navigation.MainScreen
 import com.example.androidproject.ui.theme.AndroidProjectTheme
+import com.example.androidproject.viewmodel.MuseumViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val appContainer = (application as MuseumApplication).container
+        val factory = MuseumViewModelFactory(
+            appContainer.repository,
+            appContainer.filterPreferences,
+            appContainer.filterBadgeCache
+        )
+
         enableEdgeToEdge()
         setContent {
             AndroidProjectTheme {
-                MainScreen()
+                MainScreen(factory = factory)
             }
         }
     }

@@ -43,7 +43,7 @@ fun ArtworkListScreen(viewModel: MuseumViewModel, onArtworkClick: (Int) -> Unit)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(text = "Ошибка: ${(state as UiState.Error).message}", color = MaterialTheme.colorScheme.error)
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = { viewModel.loadArtworks("sunflowers") }) {
+                        Button(onClick = { viewModel.retry() }) {
                             Text("Повторить")
                         }
                     }

@@ -1,23 +1,20 @@
 package com.example.androidproject.ui.navigation
 
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -26,14 +23,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.androidproject.di.FilterBadgeCache
 import com.example.androidproject.ui.screens.ArtworkDetailScreen
 import com.example.androidproject.ui.screens.ArtworkListScreen
+import com.example.androidproject.ui.screens.FavoritesScreen
+import com.example.androidproject.ui.screens.FilterScreen
 import com.example.androidproject.viewmodel.MuseumViewModel
 
 object Routes {
     const val COLLECTION = "collection"
     const val SEARCH = "search"
-    const val DEPARTMENTS = "departments"
+    const val FAVORITES = "favorites" // Переименовали
     const val ARTWORK_DETAIL_BASE = "artwork_detail"
     const val ARTWORK_DETAIL = "$ARTWORK_DETAIL_BASE/{objectId}"
     const val ARG_OBJECT_ID = "objectId"
@@ -41,46 +41,60 @@ object Routes {
 
 object AnimationConstants {
     const val DURATION_SHORT = 200
-    const val DURATION_NORMAL = 300
 }
 
 sealed class BottomNavItem(val route: String, val icon: ImageVector, val label: String) {
     object Collection : BottomNavItem(Routes.COLLECTION, Icons.AutoMirrored.Filled.List, "Коллекция")
     object Search : BottomNavItem(Routes.SEARCH, Icons.Default.Search, "Поиск")
-    object Departments : BottomNavItem(Routes.DEPARTMENTS, Icons.Default.Home, "Отделы")
+    object Favorites : BottomNavItem(Routes.FAVORITES, Icons.Default.Favorite, "Избранное")
 }
 
-val bottomNavItems = listOf(BottomNavItem.Collection, BottomNavItem.Search, BottomNavItem.Departments)
+val bottomNavItems = listOf(BottomNavItem.Collection, BottomNavItem.Search, BottomNavItem.Favorites)
 
 @Composable
-fun MainScreen() {
+fun MainScreen(factory: ViewModelProvider.Factory) {
     val navController = rememberNavController()
-    val viewModel: MuseumViewModel = viewModel()
+    val viewModel: MuseumViewModel = viewModel(factory = factory)
 
     Scaffold(
-        bottomBar = { BottomNavigationBar(navController) }
+        bottomBar = { BottomNavigationBar(navController, viewModel.filterBadgeCache) }
     ) { innerPadding ->
+        val tabRoutes = bottomNavItems.map { it.route }
         NavHost(
             navController = navController,
             startDestination = BottomNavItem.Collection.route,
             modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+
             enterTransition = {
                 slideInHorizontally(
-                    initialOffsetX = { it },
-                    animationSpec = tween(AnimationConstants.DURATION_NORMAL)
-                ) + fadeIn(animationSpec = tween(AnimationConstants.DURATION_NORMAL))
+                    initialOffsetX = { fullWidth -> fullWidth },
+                    animationSpec = tween(AnimationConstants.DURATION_SHORT)
+                )
             },
             exitTransition = {
-                fadeOut(animationSpec = tween(AnimationConstants.DURATION_SHORT))
+                slideOutHorizontally(
+                    targetOffsetX = { fullWidth -> -fullWidth },
+                    animationSpec = tween(AnimationConstants.DURATION_SHORT)
+                )
             },
+
             popEnterTransition = {
-                fadeIn(animationSpec = tween(AnimationConstants.DURATION_SHORT))
+                val isTabSwitch = tabRoutes.contains(initialState.destination.route) &&
+                        tabRoutes.contains(targetState.destination.route)
+
+                slideInHorizontally(
+                    initialOffsetX = { fullWidth -> if (isTabSwitch) fullWidth else -fullWidth },
+                    animationSpec = tween(AnimationConstants.DURATION_SHORT)
+                )
             },
             popExitTransition = {
+                val isTabSwitch = tabRoutes.contains(initialState.destination.route) &&
+                        tabRoutes.contains(targetState.destination.route)
+
                 slideOutHorizontally(
-                    targetOffsetX = { it },
-                    animationSpec = tween(AnimationConstants.DURATION_NORMAL)
-                ) + fadeOut(animationSpec = tween(AnimationConstants.DURATION_NORMAL))
+                    targetOffsetX = { fullWidth -> if (isTabSwitch) -fullWidth else fullWidth },
+                    animationSpec = tween(AnimationConstants.DURATION_SHORT)
+                )
             }
         ) {
             composable(BottomNavItem.Collection.route) {
@@ -90,11 +104,16 @@ fun MainScreen() {
             }
 
             composable(BottomNavItem.Search.route) {
-                PlaceholderScreen("Поиск")
+                FilterScreen(viewModel, onNavigateBack = {
+                    navController.navigate(BottomNavItem.Collection.route) {
+                        popUpTo(navController.graph.startDestinationId)
+                        launchSingleTop = true
+                    }
+                })
             }
 
-            composable(BottomNavItem.Departments.route) {
-                PlaceholderScreen("Отделы музея")
+            composable(BottomNavItem.Favorites.route) {
+                FavoritesScreen(viewModel, navController)
             }
 
             composable(
@@ -113,14 +132,9 @@ fun MainScreen() {
 }
 
 @Composable
-fun PlaceholderScreen(title: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(title)
-    }
-}
+fun BottomNavigationBar(navController: NavHostController, badgeCache: FilterBadgeCache) {
+    val isBadgeVisible by badgeCache.isBadgeVisible.collectAsState()
 
-@Composable
-fun BottomNavigationBar(navController: NavHostController) {
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface
@@ -128,12 +142,25 @@ fun BottomNavigationBar(navController: NavHostController) {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
 
+        val activeRoute = if (currentRoute?.startsWith(Routes.ARTWORK_DETAIL_BASE) == true) {
+            navController.previousBackStackEntry?.destination?.route ?: BottomNavItem.Collection.route
+        } else {
+            currentRoute
+        }
+
         bottomNavItems.forEach { item ->
-            val isSelected = currentRoute == item.route ||
-                    (item.route == BottomNavItem.Collection.route && currentRoute?.startsWith(Routes.ARTWORK_DETAIL_BASE) == true)
+            val isSelected = activeRoute == item.route
 
             NavigationBarItem(
-                icon = { Icon(item.icon, contentDescription = item.label) },
+                icon = {
+                    if (item.route == BottomNavItem.Search.route && isBadgeVisible) {
+                        BadgedBox(badge = { Badge() }) {
+                            Icon(item.icon, contentDescription = item.label)
+                        }
+                    } else {
+                        Icon(item.icon, contentDescription = item.label)
+                    }
+                },
                 label = { Text(item.label) },
                 selected = isSelected,
                 onClick = {

@@ -9,6 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -56,6 +58,7 @@ fun ArtworkDetailScreen(objectId: Int, viewModel: MuseumViewModel, onBackClick: 
             }
             is UiState.Success -> {
                 val artwork = (state as UiState.Success).data
+                val isFavorite by viewModel.isFavorite(artwork.objectID).collectAsState(initial = false)
 
                 Column(modifier = Modifier
                     .fillMaxSize()
@@ -81,7 +84,16 @@ fun ArtworkDetailScreen(objectId: Int, viewModel: MuseumViewModel, onBackClick: 
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.primary
-                        )
+                        ),
+                        actions = {
+                            IconButton(onClick = { viewModel.toggleFavorite(artwork, isFavorite) }) {
+                                Icon(
+                                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription = "В избранное",
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                        }
                     )
 
                     ConstraintLayout(
