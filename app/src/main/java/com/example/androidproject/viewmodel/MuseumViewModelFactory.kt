@@ -9,12 +9,17 @@ import com.example.androidproject.domain.MuseumRepository
 class MuseumViewModelFactory(
     private val repository: MuseumRepository,
     private val filterPreferences: FilterPreferences,
-    private val filterBadgeCache: FilterBadgeCache
+    private val filterBadgeCache: FilterBadgeCache,
+    private val profileRepository: com.example.androidproject.domain.ProfileRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MuseumViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
             return MuseumViewModel(repository, filterPreferences, filterBadgeCache) as T
+        }
+        if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return ProfileViewModel(profileRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

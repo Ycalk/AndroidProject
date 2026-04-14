@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -26,9 +27,12 @@ import androidx.navigation.navArgument
 import com.example.androidproject.di.FilterBadgeCache
 import com.example.androidproject.ui.screens.ArtworkDetailScreen
 import com.example.androidproject.ui.screens.ArtworkListScreen
+import com.example.androidproject.ui.screens.EditProfileScreen
 import com.example.androidproject.ui.screens.FavoritesScreen
 import com.example.androidproject.ui.screens.FilterScreen
+import com.example.androidproject.ui.screens.ProfileScreen
 import com.example.androidproject.viewmodel.MuseumViewModel
+import com.example.androidproject.viewmodel.ProfileViewModel
 
 object Routes {
     const val COLLECTION = "collection"
@@ -37,6 +41,8 @@ object Routes {
     const val ARTWORK_DETAIL_BASE = "artwork_detail"
     const val ARTWORK_DETAIL = "$ARTWORK_DETAIL_BASE/{objectId}"
     const val ARG_OBJECT_ID = "objectId"
+    const val PROFILE = "profile"
+    const val EDIT_PROFILE = "edit_profile"
 }
 
 object AnimationConstants {
@@ -47,14 +53,15 @@ sealed class BottomNavItem(val route: String, val icon: ImageVector, val label: 
     object Collection : BottomNavItem(Routes.COLLECTION, Icons.AutoMirrored.Filled.List, "Коллекция")
     object Search : BottomNavItem(Routes.SEARCH, Icons.Default.Search, "Поиск")
     object Favorites : BottomNavItem(Routes.FAVORITES, Icons.Default.Favorite, "Избранное")
+    object Profile : BottomNavItem(Routes.PROFILE, Icons.Default.Person, "Профиль")
 }
 
-val bottomNavItems = listOf(BottomNavItem.Collection, BottomNavItem.Search, BottomNavItem.Favorites)
-
+val bottomNavItems = listOf(BottomNavItem.Collection, BottomNavItem.Search, BottomNavItem.Favorites, BottomNavItem.Profile)
 @Composable
 fun MainScreen(factory: ViewModelProvider.Factory) {
     val navController = rememberNavController()
     val viewModel: MuseumViewModel = viewModel(factory = factory)
+    val profileViewModel: ProfileViewModel = viewModel(factory = factory)
 
     Scaffold(
         bottomBar = { BottomNavigationBar(navController, viewModel.filterBadgeCache) }
@@ -125,6 +132,19 @@ fun MainScreen(factory: ViewModelProvider.Factory) {
                     objectId = objectId,
                     viewModel = viewModel,
                     onBackClick = { navController.popBackStack() }
+                )
+            }
+            composable(BottomNavItem.Profile.route) {
+                ProfileScreen(
+                    viewModel = profileViewModel,
+                    onEditClick = { navController.navigate(Routes.EDIT_PROFILE) }
+                )
+            }
+
+            composable(Routes.EDIT_PROFILE) {
+                EditProfileScreen(
+                    viewModel = profileViewModel,
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
         }

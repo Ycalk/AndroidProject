@@ -15,7 +15,8 @@ class MainActivity : ComponentActivity() {
         val factory = MuseumViewModelFactory(
             appContainer.repository,
             appContainer.filterPreferences,
-            appContainer.filterBadgeCache
+            appContainer.filterBadgeCache,
+            appContainer.profileRepository
         )
 
         enableEdgeToEdge()
