@@ -12,7 +12,8 @@ private val Context.profileDataStore by preferencesDataStore("profile_settings")
 data class UserProfile(
     val name: String = "",
     val photoUri: String = "",
-    val resumeUrl: String = ""
+    val resumeUrl: String = "",
+    val favoriteTime: String = ""
 )
 
 class ProfilePreferences(private val context: Context) {
@@ -20,13 +21,15 @@ class ProfilePreferences(private val context: Context) {
         val NAME_KEY = stringPreferencesKey("profile_name")
         val PHOTO_URI_KEY = stringPreferencesKey("profile_photo_uri")
         val RESUME_URL_KEY = stringPreferencesKey("profile_resume_url")
+        val FAVORITE_TIME_KEY = stringPreferencesKey("profile_favorite_time")
     }
 
     val profileFlow: Flow<UserProfile> = context.profileDataStore.data.map { preferences ->
         UserProfile(
             name = preferences[NAME_KEY] ?: "",
             photoUri = preferences[PHOTO_URI_KEY] ?: "",
-            resumeUrl = preferences[RESUME_URL_KEY] ?: ""
+            resumeUrl = preferences[RESUME_URL_KEY] ?: "",
+            favoriteTime = preferences[FAVORITE_TIME_KEY] ?: ""
         )
     }
 
@@ -35,6 +38,7 @@ class ProfilePreferences(private val context: Context) {
             preferences[NAME_KEY] = profile.name
             preferences[PHOTO_URI_KEY] = profile.photoUri
             preferences[RESUME_URL_KEY] = profile.resumeUrl
+            preferences[FAVORITE_TIME_KEY] = profile.favoriteTime
         }
     }
 }

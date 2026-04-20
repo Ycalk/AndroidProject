@@ -37,7 +37,7 @@ import com.example.androidproject.viewmodel.ProfileViewModel
 object Routes {
     const val COLLECTION = "collection"
     const val SEARCH = "search"
-    const val FAVORITES = "favorites" // Переименовали
+    const val FAVORITES = "favorites"
     const val ARTWORK_DETAIL_BASE = "artwork_detail"
     const val ARTWORK_DETAIL = "$ARTWORK_DETAIL_BASE/{objectId}"
     const val ARG_OBJECT_ID = "objectId"
