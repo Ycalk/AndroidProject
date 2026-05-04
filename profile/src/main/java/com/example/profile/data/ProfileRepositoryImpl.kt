@@ -1,8 +1,8 @@
-package com.example.androidproject.data
+package com.example.profile.data
 
-import com.example.androidproject.data.local.ProfilePreferences
-import com.example.androidproject.data.local.UserProfile
-import com.example.androidproject.domain.ProfileRepository
+import com.example.profile.data.local.ProfilePreferences
+import com.example.profile.data.local.UserProfile
+import com.example.profile.domain.ProfileRepository
 import kotlinx.coroutines.flow.Flow
 
 class ProfileRepositoryImpl(private val preferences: ProfilePreferences) : ProfileRepository {

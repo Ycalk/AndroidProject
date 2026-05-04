@@ -1,6 +1,6 @@
-package com.example.androidproject.domain
+package com.example.profile.domain
 
-import com.example.androidproject.data.local.UserProfile
+import com.example.profile.data.local.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {

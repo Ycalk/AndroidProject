@@ -4,10 +4,10 @@ import android.content.Context
 import com.example.androidproject.data.MuseumRepositoryImpl
 import com.example.androidproject.data.local.FilterPreferences
 import com.example.androidproject.data.local.MuseumDatabase
-import com.example.androidproject.data.local.ProfilePreferences
+import com.example.profile.data.local.ProfilePreferences
 import com.example.androidproject.data.network.RetrofitInstance
 import com.example.androidproject.domain.MuseumRepository
-import com.example.androidproject.domain.ProfileRepository
+import com.example.profile.domain.ProfileRepository
 
 class AppContainer(context: Context) {
     val database = MuseumDatabase.getDatabase(context)
@@ -20,6 +20,6 @@ class AppContainer(context: Context) {
 
     val profilePreferences = ProfilePreferences(context)
     val profileRepository: ProfileRepository by lazy {
-        com.example.androidproject.data.ProfileRepositoryImpl(profilePreferences)
+        com.example.profile.data.ProfileRepositoryImpl(profilePreferences)
     }
 }

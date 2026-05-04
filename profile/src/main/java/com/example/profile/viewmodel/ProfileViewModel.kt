@@ -1,9 +1,9 @@
-package com.example.androidproject.viewmodel
+package com.example.profile.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidproject.data.local.UserProfile
-import com.example.androidproject.domain.ProfileRepository
+import com.example.profile.data.local.UserProfile
+import com.example.profile.domain.ProfileRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch

@@ -1,5 +1,9 @@
 package com.example.androidproject.ui.navigation
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -15,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -24,15 +29,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.androidproject.NotificationReceiver
 import com.example.androidproject.di.FilterBadgeCache
 import com.example.androidproject.ui.screens.ArtworkDetailScreen
 import com.example.androidproject.ui.screens.ArtworkListScreen
-import com.example.androidproject.ui.screens.EditProfileScreen
+import com.example.profile.ui.screens.EditProfileScreen
 import com.example.androidproject.ui.screens.FavoritesScreen
 import com.example.androidproject.ui.screens.FilterScreen
-import com.example.androidproject.ui.screens.ProfileScreen
+import com.example.profile.ui.screens.ProfileScreen
 import com.example.androidproject.viewmodel.MuseumViewModel
-import com.example.androidproject.viewmodel.ProfileViewModel
+import com.example.profile.viewmodel.ProfileViewModel
+import java.util.Calendar
 
 object Routes {
     const val COLLECTION = "collection"
@@ -142,9 +149,13 @@ fun MainScreen(factory: ViewModelProvider.Factory) {
             }
 
             composable(Routes.EDIT_PROFILE) {
+                val context = LocalContext.current
                 EditProfileScreen(
                     viewModel = profileViewModel,
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.popBackStack() },
+                    onScheduleNotification = { time, name ->
+                        scheduleNotification(context, time, name)
+                    }
                 )
             }
         }
@@ -199,5 +210,37 @@ fun BottomNavigationBar(navController: NavHostController, badgeCache: FilterBadg
                 )
             )
         }
+    }
+}
+
+private fun scheduleNotification(context: Context, time: String, userName: String) {
+    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    val intent = Intent(context, NotificationReceiver::class.java).apply {
+        putExtra("NAME", userName)
+    }
+
+    val pendingIntent = PendingIntent.getBroadcast(
+        context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val parts = time.split(":")
+    if (parts.size != 2) return
+    val hour = parts[0].toIntOrNull() ?: return
+    val minute = parts[1].toIntOrNull() ?: return
+
+    val calendar = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, minute)
+        set(Calendar.SECOND, 0)
+    }
+
+    try {
+        alarmManager.setExact(
+            AlarmManager.RTC_WAKEUP,
+            calendar.timeInMillis,
+            pendingIntent
+        )
+    } catch (_: SecurityException) {
     }
 }

@@ -1,4 +1,4 @@
-package com.example.androidproject.data.local
+package com.example.profile.data.local
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit

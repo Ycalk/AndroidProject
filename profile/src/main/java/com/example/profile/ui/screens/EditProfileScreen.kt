@@ -1,10 +1,6 @@
-package com.example.androidproject.ui.screens
+package com.example.profile.ui.screens
 
 import android.Manifest
-import android.app.AlarmManager
-import android.app.PendingIntent
-import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -20,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,15 +26,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
-import com.example.androidproject.NotificationReceiver
-import com.example.androidproject.data.local.UserProfile
-import com.example.androidproject.viewmodel.ProfileViewModel
+import com.example.profile.data.local.UserProfile
+import com.example.profile.viewmodel.ProfileViewModel
 import java.io.File
-import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditProfileScreen(viewModel: ProfileViewModel, onNavigateBack: () -> Unit) {
+fun EditProfileScreen(
+    viewModel: ProfileViewModel,
+    onNavigateBack: () -> Unit,
+    onScheduleNotification: (time: String, name: String) -> Unit
+) {
     val profile by viewModel.profileState.collectAsState()
     val context = LocalContext.current
 
@@ -139,7 +138,7 @@ fun EditProfileScreen(viewModel: ProfileViewModel, onNavigateBack: () -> Unit) {
                 onClick = {
                     if (isTimeValid) {
                         viewModel.saveProfile(UserProfile(name, photoUri, resumeUrl, favoriteTime))
-                        scheduleNotification(context, favoriteTime, name)
+                        onScheduleNotification(favoriteTime, name)
                         onNavigateBack()
                     }
                 },
@@ -200,37 +199,5 @@ fun EditProfileScreen(viewModel: ProfileViewModel, onNavigateBack: () -> Unit) {
                 }
             )
         }
-    }
-}
-
-private fun scheduleNotification(context: Context, time: String, userName: String) {
-    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-    val intent = Intent(context, NotificationReceiver::class.java).apply {
-        putExtra("NAME", userName)
-    }
-
-    val pendingIntent = PendingIntent.getBroadcast(
-        context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-
-    val parts = time.split(":")
-    if (parts.size != 2) return
-    val hour = parts[0].toIntOrNull() ?: return
-    val minute = parts[1].toIntOrNull() ?: return
-
-    val calendar = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, hour)
-        set(Calendar.MINUTE, minute)
-        set(Calendar.SECOND, 0)
-    }
-
-    try {
-        alarmManager.setExact(
-            AlarmManager.RTC_WAKEUP,
-            calendar.timeInMillis,
-            pendingIntent
-        )
-    } catch (_: SecurityException) {
     }
 }

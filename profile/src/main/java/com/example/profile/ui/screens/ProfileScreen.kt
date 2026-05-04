@@ -1,4 +1,4 @@
-package com.example.androidproject.ui.screens
+package com.example.profile.ui.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -20,7 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.androidproject.viewmodel.ProfileViewModel
+import com.example.profile.viewmodel.ProfileViewModel
+import kotlin.text.ifEmpty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
